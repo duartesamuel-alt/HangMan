@@ -1,0 +1,8 @@
+Tester,java,GANO,0
+Tester,java,GANO,0
+Javier,java,PERDIO,6
+Javier,evento,GANO,3
+Tester,java,GANO,0
+Javier,ahorcado,GANO,5
+Tester,java,GANO,0
+Javier,programacion,GANO,0

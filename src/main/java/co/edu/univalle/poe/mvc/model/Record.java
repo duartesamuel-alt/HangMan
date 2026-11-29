@@ -9,25 +9,19 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
-import static java.nio.file.Path.of;
-
 public class Record {
-    private static final Path RUTA_PALABRAS =  Path.of("src", "main", "resources", "palabras.txt");
+    private static final Path RUTA_PALABRAS = Path.of("src", "main", "resources", "palabras.txt");
     private static final Path RUTA_HISTORIAL = Path.of("src", "main", "resources", "historial.txt");
     private BufferedWriter writer;
     private BufferedReader reader;
 
     private Estado estado;
 
-
-    // Cambio en los parametros del metodo para adapatarlo a las necesidades de la asignacion de la profe
+    // Guarda el resultado de la partida en historial.txt
     public Estado saveRecord(String nombre, String palabra, String resultado, int errores) {
-
-        // Se agrega tal cual la linea como se pedia en el PDF de la asignacion
         String linea = nombre + "," + palabra + "," + resultado + "," + errores;
 
         try {
-            // Usamos RUTA_HISTORIAL y agregamos StandardOpenOption.APPEND para NO borrar lo anterior (Como vimos en la ultima clase de la profesora)
             writer = Files.newBufferedWriter(RUTA_HISTORIAL, StandardCharsets.UTF_8, java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND);
             writer.write(linea);
             writer.newLine();
@@ -39,23 +33,42 @@ public class Record {
         return estado;
     }
 
-    public List<String> cargarPalabras(){
+    // Lee las palabras del archivo palabras.txt
+    public List<String> cargarPalabras() {
         List<String> listaPalabras = new ArrayList<>();
         try {
             reader = Files.newBufferedReader(RUTA_PALABRAS);
             String linea = reader.readLine();
 
-            while(linea != null){
+            while (linea != null) {
                 listaPalabras.add(linea);
                 linea = reader.readLine();
-
             }
             reader.close();
-
-
         } catch (IOException e) {
-            throw new RuntimeException(e);
+            // Si no carga el archivo, metemos palabras de respaldo
+            listaPalabras.add("java");
+            listaPalabras.add("computador");
+            listaPalabras.add("univalle");
         }
         return listaPalabras;
+    }
+
+    // Lee las partidas registradas en historial.txt
+    public List<String> cargarHistorial() {
+        List<String> historial = new ArrayList<>();
+        try {
+            reader = Files.newBufferedReader(RUTA_HISTORIAL);
+            String linea = reader.readLine();
+
+            while (linea != null) {
+                historial.add(linea);
+                linea = reader.readLine();
+            }
+            reader.close();
+        } catch (IOException e) {
+            // Si el archivo todavia no existe no pasa nada
+        }
+        return historial;
     }
 }

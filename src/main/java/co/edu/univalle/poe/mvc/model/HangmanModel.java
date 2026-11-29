@@ -3,11 +3,10 @@ package co.edu.univalle.poe.mvc.model;
 // Traemos set y HashSet, un set es como una caja donde no se puede meter el mismo objeto dos veces. SI intentamos meter dos veces la letra "a", la caja la ignorara, eso nos viene perfecto para las letras adivinadas en el juego
 
 import java.util.HashSet;
-import java.util.Locale;
 import java.util.Set;
 
 
-public class JuegoHangman {
+public class HangmanModel {
     private String palabraSecreta;
     private Set<Character> letrasAdivinadas; // Guarda letras individuales no palabras completas
     private int intentosRestantes;
@@ -16,7 +15,7 @@ public class JuegoHangman {
 
 
     //Constructor
-    public JuegoHangman(String palabraSecreta){
+    public HangmanModel(String palabraSecreta){
 
         this.palabraSecreta = palabraSecreta.toLowerCase();  //TolowerCase pasa la palabra a minusculas por si acaso
         this.letrasAdivinadas = new HashSet<>(); // Crea la caja vacia que te mencione antes
@@ -55,6 +54,11 @@ public class JuegoHangman {
     public boolean isGano() { return gano; }
 
     public String getPalabraSecreta() {return palabraSecreta; }
+
+    // Retorna el conjunto de letras que ya se probaron para poder actualizar las casillas
+    public Set<Character> getLetrasAdivinadas() {
+        return letrasAdivinadas;
+    }
 
 
 

@@ -4,7 +4,7 @@ public class TestConsola {
     public static void main(String[] args) {
         System.out.println("--- INICIANDO TEST DEL JUEGO ---");
 
-        JuegoHangman juego = new JuegoHangman("java");
+        HangmanModel juego = new HangmanModel("java");
 
         System.out.println("Palabra al inicio: " + juego.obtenerPalabraOculta());
 
