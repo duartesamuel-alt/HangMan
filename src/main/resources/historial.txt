@@ -4,3 +4,10 @@ Javier,ahorcado,Victoria,5
 Javier,programacion,Victoria,0
 javier,computador,Victoria,4
 Javier,java,Derrota,6
+Samuel,interfaz,Derrota,6
+Samuel,interfaz,Victoria,0
+Samuel,evento,Derrota,6
+Samuel,objeto,Derrota,6
+Samuel,software,Derrota,6
+Samuel,programacion,Victoria,1
+Samuel,desarrollo,Derrota,6
