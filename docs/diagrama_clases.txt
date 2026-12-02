@@ -1,0 +1,105 @@
+@startuml
+title Diagrama de Clases - HangMan
+
+skinparam classAttributeIconSize 0
+
+class Launcher {
+    + {static} main(args: String[]): void
+}
+
+class HangmanApplication {
+    + start(stage: Stage): void
+}
+
+class HangmanController {
+    - panelPrincipal: VBox
+    - txtNombre: TextField
+    - hbCasillas: HBox
+    - lblEstado: Label
+    - lblIntentos: Label
+    - lblMensaje: Label
+    - txtHistorial: TextArea
+    - record: Record
+    - juego: HangmanModel
+    - random: Random
+    - partidaActiva: boolean
+    - nombreJugador: String
+    + HangmanController()
+    + onNuevaPartida(): void
+    + onTeclaEscrita(event: KeyEvent): void
+    + onVerHistorial(): void
+    - crearCasillas(longitud: int): void
+    - actualizarCasillas(revelarTodo: boolean): void
+    - finalizarPartida(): void
+    - mostrarMensaje(estado: Estado): void
+    - ajustarVentana(): void
+}
+
+class HangmanModel {
+    - palabraSecreta: String
+    - letrasAdivinadas: Set<Character>
+    - intentosRestantes: int
+    - juegoTerminado: boolean
+    - gano: boolean
+    + HangmanModel(palabraSecreta: String)
+    + probarLetra(letra: char): ResultadoJugada
+    + contarApariciones(letra: char): int
+    + getIntentosRestantes(): int
+    + isJuegoTerminado(): boolean
+    + isGano(): boolean
+    + getPalabraSecreta(): String
+    + getLetrasAdivinadas(): Set<Character>
+    + obtenerPalabraOculta(): String
+    - verificarEstadoJuego(): void
+}
+
+class Record {
+    - rutaPalabras: Path
+    - rutaHistorial: Path
+    - estado: Estado
+    + Record()
+    + Record(rutaPalabras: Path, rutaHistorial: Path)
+    + {static} nombreValido(nombre: String): boolean
+    + saveRecord(nombre: String, palabra: String, resultado: String, errores: int): Estado
+    + cargarPalabras(): List<String>
+    + cargarHistorial(): List<String>
+    + getEstado(): Estado
+}
+
+enum Estado {
+    GUARDADO_OK
+    GUARDADO_ERROR
+    CARGADO_OK
+    CARGADO_ERROR
+    ARCHIVO_VACIO
+    ARCHIVO_NO_EXISTE
+}
+
+enum ResultadoJugada {
+    ACIERTO
+    FALLO
+    LETRA_REPETIDA
+    DATO_INVALIDO
+    JUEGO_TERMINADO
+}
+
+class TestConsola {
+    + {static} main(args: String[]): void
+}
+
+class HangmanModelTest {
+    ~ tempDir: Path
+    + testAdivinarPalabraVictoria(): void
+    + testDerrotaSinIntentos(): void
+    + testLetraRepetidaYInvalida(): void
+    + testRecordGuardarYCargar(): void
+    + testRecordErroresYValidacionNombre(): void
+    - borrarCarpeta(carpeta: Path): void
+}
+
+' Relaciones entre clases
+HangmanController *-- "1" Record : record
+HangmanController o-- "0..1" HangmanModel : juego
+Record --> "0..1" Estado : estado
+
+@enduml
