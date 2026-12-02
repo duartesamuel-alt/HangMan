@@ -12,12 +12,12 @@ public class HangmanApplication extends Application {
     public void start(Stage stage) throws IOException {
         // Cargamos la vista del juego del ahorcado
         FXMLLoader fxmlLoader = new FXMLLoader(HangmanApplication.class.getResource("view/HangmanView.fxml"));
-        Scene scene = new Scene(fxmlLoader.load(), 480, 420);
+        Scene scene = new Scene(fxmlLoader.load());
 
-        // Configuramos el titulo y la ventana
-        stage.setTitle("Juego del Ahorcado");
+        // Configuramos el titulo y ajustamos la ventana al contenido
+        stage.setTitle("Hangman - El ahorcado");
         stage.setScene(scene);
-        stage.setResizable(false);
+        stage.sizeToScene();
         stage.show();
     }
 }

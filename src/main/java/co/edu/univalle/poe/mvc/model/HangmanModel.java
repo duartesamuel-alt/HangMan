@@ -1,73 +1,95 @@
 package co.edu.univalle.poe.mvc.model;
 
-// Traemos set y HashSet, un set es como una caja donde no se puede meter el mismo objeto dos veces. SI intentamos meter dos veces la letra "a", la caja la ignorara, eso nos viene perfecto para las letras adivinadas en el juego
-
 import java.util.HashSet;
 import java.util.Set;
 
-
+// Modelo con la logica de una partida de ahorcado
 public class HangmanModel {
     private String palabraSecreta;
-    private Set<Character> letrasAdivinadas; // Guarda letras individuales no palabras completas
+    private Set<Character> letrasAdivinadas;
     private int intentosRestantes;
     private boolean juegoTerminado;
     private boolean gano;
 
-
-    //Constructor
-    public HangmanModel(String palabraSecreta){
-
-        this.palabraSecreta = palabraSecreta.toLowerCase();  //TolowerCase pasa la palabra a minusculas por si acaso
-        this.letrasAdivinadas = new HashSet<>(); // Crea la caja vacia que te mencione antes
-        this.intentosRestantes = 6; // Los intentos que se mencionan como requisito en el PDF
+    // Constructor que inicia la partida con 6 intentos
+    public HangmanModel(String palabraSecreta) {
+        this.palabraSecreta = palabraSecreta.toLowerCase();
+        this.letrasAdivinadas = new HashSet<>();
+        this.intentosRestantes = 6;
         this.juegoTerminado = false;
         this.gano = false;
     }
 
-    public void probarLetra(char letra){
+    // Procesa una letra y devuelve el resultado de la jugada
+    public ResultadoJugada probarLetra(char letra) {
+        // Si la partida ya termino no procesamos mas letras
+        if (juegoTerminado) {
+            return ResultadoJugada.JUEGO_TERMINADO;
+        }
+
         letra = Character.toLowerCase(letra);
 
-        // Si la letra ya está en el Set, no hacemos nada
-        if (letrasAdivinadas.contains(letra)) {
-            System.out.println("La letra '" + letra + "' ya fue probada.");
-            return;
+        // Validamos que el caracter sea una letra
+        if (!Character.isLetter(letra)) {
+            return ResultadoJugada.DATO_INVALIDO;
         }
 
-        // Agregamos la letra al Set
+        // Si la letra ya se habia probado, conservamos los intentos
+        if (letrasAdivinadas.contains(letra)) {
+            return ResultadoJugada.LETRA_REPETIDA;
+        }
+
+        // Guardamos la letra probada
         letrasAdivinadas.add(letra);
 
-        // Verificamos si la letra NO está en la palabra
-        if (!palabraSecreta.contains(String.valueOf(letra))) {
+        // Si la letra no esta en la palabra descontamos un intento
+        if (palabraSecreta.indexOf(letra) < 0) {
             intentosRestantes--;
-            System.out.println("¡Fallo! La letra '" + letra + "' no está. Te quedan " + intentosRestantes + " intentos.");
-        } else {
-            System.out.println("¡Bien! La letra '" + letra + "' está en la palabra.");
+            verificarEstadoJuego();
+            return ResultadoJugada.FALLO;
         }
+
         verificarEstadoJuego();
+        return ResultadoJugada.ACIERTO;
     }
 
+    // Cuenta cuantas veces aparece una letra en la palabra secreta
+    public int contarApariciones(char letra) {
+        letra = Character.toLowerCase(letra);
+        int contador = 0;
+        for (int i = 0; i < palabraSecreta.length(); i++) {
+            if (palabraSecreta.charAt(i) == letra) {
+                contador++;
+            }
+        }
+        return contador;
+    }
 
-    public int getIntentosRestantes() { return intentosRestantes; }
+    public int getIntentosRestantes() {
+        return intentosRestantes;
+    }
 
-    public boolean isJuegoTerminado() { return juegoTerminado; }
+    public boolean isJuegoTerminado() {
+        return juegoTerminado;
+    }
 
-    public boolean isGano() { return gano; }
+    public boolean isGano() {
+        return gano;
+    }
 
-    public String getPalabraSecreta() {return palabraSecreta; }
+    public String getPalabraSecreta() {
+        return palabraSecreta;
+    }
 
-    // Retorna el conjunto de letras que ya se probaron para poder actualizar las casillas
     public Set<Character> getLetrasAdivinadas() {
         return letrasAdivinadas;
     }
 
-
-
-    public String obtenerPalabraOculta(){
+    // Devuelve la palabra oculta con guiones bajos y espacios
+    public String obtenerPalabraOculta() {
         String resultado = "";
-
-        for(int i = 0; i < palabraSecreta.length();i++ ){
+        for (int i = 0; i < palabraSecreta.length(); i++) {
             char letraActual = palabraSecreta.charAt(i);
-
             if (letrasAdivinadas.contains(letraActual)) {
                 resultado = resultado + letraActual + " ";
             } else {
@@ -77,27 +99,18 @@ public class HangmanModel {
         return resultado;
     }
 
-    // Metodo Auxiliar para verificar si gano o perdio
-    private void verificarEstadoJuego(){
-        // si los intentos llegan a 0 , el jugador pierde
-        if (intentosRestantes <= 0){
+    // Revisa si el jugador gano o perdio la partida
+    private void verificarEstadoJuego() {
+        if (intentosRestantes <= 0) {
             juegoTerminado = true;
             gano = false;
-            System.out.println("DERROTA La palabra era " + palabraSecreta);
             return;
         }
 
-        //Si la palabra oculta no tiene guiones bajos, gano
-        // (Reemplazamos los espacios para verificar mas facil)
         String palabraOculta = obtenerPalabraOculta().replace(" ", "");
         if (palabraOculta.equals(palabraSecreta)) {
             juegoTerminado = true;
             gano = true;
-            System.out.println("VICTORIA Has adivinado la palabra: " + palabraSecreta);
-
         }
-
-
-
     }
 }

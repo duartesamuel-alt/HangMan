@@ -6,26 +6,48 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
 import java.util.List;
 
+// Clase encargada de leer palabras y guardar el historial en archivos de texto
 public class Record {
-    private static final Path RUTA_PALABRAS = Path.of("src", "main", "resources", "palabras.txt");
-    private static final Path RUTA_HISTORIAL = Path.of("src", "main", "resources", "historial.txt");
-    private BufferedWriter writer;
-    private BufferedReader reader;
-
+    private Path rutaPalabras;
+    private Path rutaHistorial;
     private Estado estado;
 
-    // Guarda el resultado de la partida en historial.txt
+    // Constructor por defecto con las rutas del proyecto
+    public Record() {
+        this.rutaPalabras = Path.of("src", "main", "resources", "palabras.txt");
+        this.rutaHistorial = Path.of("src", "main", "resources", "historial.txt");
+    }
+
+    // Constructor con rutas personalizadas (util para pruebas)
+    public Record(Path rutaPalabras, Path rutaHistorial) {
+        this.rutaPalabras = rutaPalabras;
+        this.rutaHistorial = rutaHistorial;
+    }
+
+    // Valida que el nombre tenga texto y no contenga comas
+    public static boolean nombreValido(String nombre) {
+        if (nombre == null) {
+            return false;
+        }
+        String limpio = nombre.trim();
+        return !limpio.isEmpty() && !limpio.contains(",");
+    }
+
+    // Guarda el resultado de la partida al final de historial.txt
     public Estado saveRecord(String nombre, String palabra, String resultado, int errores) {
         String linea = nombre + "," + palabra + "," + resultado + "," + errores;
 
-        try {
-            writer = Files.newBufferedWriter(RUTA_HISTORIAL, StandardCharsets.UTF_8, java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND);
+        try (BufferedWriter writer = Files.newBufferedWriter(
+                rutaHistorial,
+                StandardCharsets.UTF_8,
+                StandardOpenOption.CREATE,
+                StandardOpenOption.APPEND)) {
             writer.write(linea);
             writer.newLine();
-            writer.close();
             estado = Estado.GUARDADO_OK;
         } catch (IOException e) {
             estado = Estado.GUARDADO_ERROR;
@@ -33,23 +55,33 @@ public class Record {
         return estado;
     }
 
-    // Lee las palabras del archivo palabras.txt
+    // Lee las palabras de palabras.txt sin usar palabras de respaldo
     public List<String> cargarPalabras() {
         List<String> listaPalabras = new ArrayList<>();
-        try {
-            reader = Files.newBufferedReader(RUTA_PALABRAS);
-            String linea = reader.readLine();
 
+        if (!Files.exists(rutaPalabras) || !Files.isReadable(rutaPalabras)) {
+            estado = Estado.CARGADO_ERROR;
+            return listaPalabras;
+        }
+
+        try (BufferedReader reader = Files.newBufferedReader(rutaPalabras, StandardCharsets.UTF_8)) {
+            String linea = reader.readLine();
             while (linea != null) {
-                listaPalabras.add(linea);
+                String palabra = linea.trim();
+                if (!palabra.isEmpty()) {
+                    listaPalabras.add(palabra);
+                }
                 linea = reader.readLine();
             }
-            reader.close();
         } catch (IOException e) {
-            // Si no carga el archivo, metemos palabras de respaldo
-            listaPalabras.add("java");
-            listaPalabras.add("computador");
-            listaPalabras.add("univalle");
+            estado = Estado.CARGADO_ERROR;
+            return new ArrayList<>();
+        }
+
+        if (listaPalabras.isEmpty()) {
+            estado = Estado.ARCHIVO_VACIO;
+        } else {
+            estado = Estado.CARGADO_OK;
         }
         return listaPalabras;
     }
@@ -57,18 +89,29 @@ public class Record {
     // Lee las partidas registradas en historial.txt
     public List<String> cargarHistorial() {
         List<String> historial = new ArrayList<>();
-        try {
-            reader = Files.newBufferedReader(RUTA_HISTORIAL);
-            String linea = reader.readLine();
 
+        if (!Files.exists(rutaHistorial)) {
+            estado = Estado.ARCHIVO_NO_EXISTE;
+            return historial;
+        }
+
+        try (BufferedReader reader = Files.newBufferedReader(rutaHistorial, StandardCharsets.UTF_8)) {
+            String linea = reader.readLine();
             while (linea != null) {
-                historial.add(linea);
+                if (!linea.trim().isEmpty()) {
+                    historial.add(linea);
+                }
                 linea = reader.readLine();
             }
-            reader.close();
+            estado = historial.isEmpty() ? Estado.ARCHIVO_VACIO : Estado.CARGADO_OK;
         } catch (IOException e) {
-            // Si el archivo todavia no existe no pasa nada
+            estado = Estado.CARGADO_ERROR;
+            return new ArrayList<>();
         }
         return historial;
+    }
+
+    public Estado getEstado() {
+        return estado;
     }
 }
