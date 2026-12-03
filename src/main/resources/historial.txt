@@ -11,3 +11,6 @@ Samuel,objeto,Derrota,6
 Samuel,software,Derrota,6
 Samuel,programacion,Victoria,1
 Samuel,desarrollo,Derrota,6
+Javier,evento,Victoria,4
+Javier,software,Victoria,4
+Javier,estudiante,Victoria,2
